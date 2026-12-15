@@ -149,4 +149,4 @@ Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Para reportar vulnerab
 
 ## Licença
 
-MIT. O CloudFragment original é de Danrley Oliveira, também MIT; os créditos estão em [NOTICE](NOTICE).
+MIT. O CloudFragment original é de Danrley Silva, também MIT; os créditos estão em [NOTICE](NOTICE).
