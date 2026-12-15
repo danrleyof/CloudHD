@@ -1,0 +1,42 @@
+name: Proposta
+description: Uma mudança de comportamento ou nova capacidade
+title: '[proposal] '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: O que está difícil ou impossível hoje?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Como você imagina a solução?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Área afetada
+      options:
+        - Montagem / rclone
+        - Upload / download
+        - Contas / OAuth
+        - Painel / overlay
+        - Empacotamento
+        - Documentação
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Restrições
+      options:
+        - label: Deve funcionar em Windows e Linux
+        - label: Não pode aumentar o consumo de memória com o tamanho do arquivo
+        - label: Não pode expor tokens ou pedaços no volume montado

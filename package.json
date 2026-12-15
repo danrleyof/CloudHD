@@ -1,0 +1,65 @@
+{
+  "name": "cloudhd",
+  "version": "0.1.0",
+  "description": "A virtual disk backed by many Google Drive accounts for Windows and Linux. Built on CloudFragment.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/desktop/main.js",
+  "bin": {
+    "cloudhd": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/cli.ts serve --no-mount",
+    "start": "node dist/cli.js serve",
+    "desktop": "npm run build && electron .",
+    "desktop:dev": "npm run build && electron . --dev",
+    "test": "node --import tsx --test tests/unit/*.test.ts tests/integration/*.test.ts",
+    "lint": "eslint src tests scripts",
+    "format": "prettier --write \"**/*.{ts,js,mjs,json,md,yml,yaml,css,html}\"",
+    "format:check": "prettier --check \"**/*.{ts,js,mjs,json,md,yml,yaml,css,html}\"",
+    "setup": "node dist/cli.js setup rclone",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "clean": "node scripts/clean.mjs",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:linux:arm64": "npm run build && electron-builder --linux --arm64"
+  },
+  "dependencies": {
+    "@fastify/static": "^8.3.0",
+    "commander": "^14.0.2",
+    "fastify": "^5.12.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.39.1",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4"
+  },
+  "keywords": [
+    "google-drive",
+    "virtual-drive",
+    "fuse",
+    "winfsp",
+    "cloud-storage",
+    "cloudfragment",
+    "rclone"
+  ],
+  "author": {
+    "name": "CloudHD contributors",
+    "email": "danrleyof@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/danrleyof/CloudHD",
+  "desktopName": "CloudHD.desktop"
+}

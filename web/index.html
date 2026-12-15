@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'"
+    />
+    <title>CloudHD</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="/logo.svg" alt="" class="brand-mark" />
+          <div class="brand-text">
+            <strong>CloudHD</strong>
+            <span>fragment disk</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Seções">
+          <button class="nav-item is-active" data-view="overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h16v5H4zM4 14h16v5H4z" />
+              <circle cx="17.5" cy="7.5" r="1" />
+              <circle cx="17.5" cy="16.5" r="1" />
+            </svg>
+            Visão geral
+          </button>
+          <button class="nav-item" data-view="accounts">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+            </svg>
+            Contas
+          </button>
+          <button class="nav-item" data-view="files">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            Arquivos
+          </button>
+          <button class="nav-item" data-view="transfers">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h13m-5-5 5 5-5 5M20 4v16" />
+            </svg>
+            Transferências
+          </button>
+          <button class="nav-item" data-view="settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 3.1a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 3.1h5l.4-3.1a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"
+              />
+            </svg>
+            Configurações
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="mount-pill" id="mount-pill">
+            <span class="dot" id="mount-dot"></span>
+            <span id="mount-pill-text">carregando…</span>
+          </div>
+          <div class="live" id="live">
+            <span class="live-dot"></span><span id="live-text">conectando</span>
+          </div>
+          <span class="version" id="version-label">v0.1.0</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="view" id="view-overview">
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">volume</p>
+              <h1>Seu HD fragmentado</h1>
+              <p class="sub">Arquivos inteiros na superfície. Pedaços distribuídos por baixo.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost" id="refresh-all">Atualizar</button>
+              <button class="btn primary" data-go="accounts">Adicionar conta</button>
+            </div>
+          </header>
+
+          <div class="grid two">
+            <article class="panel storage-panel">
+              <div class="panel-top">
+                <div>
+                  <p class="label">capacidade agregada</p>
+                  <div class="big-number" id="free-number">—</div>
+                  <p class="muted" id="capacity-line">de — disponíveis</p>
+                </div>
+                <div class="storage-badge" id="storage-badge">0 contas</div>
+              </div>
+              <div class="bar tall" aria-hidden="true"><span id="storage-bar"></span></div>
+              <div class="storage-legend">
+                <div>
+                  <span class="swatch used"></span><b id="used-label">—</b
+                  ><small>usado nas contas</small>
+                </div>
+                <div>
+                  <span class="swatch free"></span><b id="free-label">—</b
+                  ><small>livre para o CloudHD</small>
+                </div>
+              </div>
+              <p class="hint" id="storage-hint">
+                A capacidade cresce quando você conecta novas contas do Google Drive.
+              </p>
+            </article>
+
+            <article class="panel mount-panel">
+              <div class="panel-top">
+                <div>
+                  <p class="label">dispositivo</p>
+                  <h2 id="mount-title">CloudHD</h2>
+                  <p class="muted" id="mount-detail">—</p>
+                </div>
+                <span class="state-pill" id="mount-state">—</span>
+              </div>
+              <div class="mount-actions">
+                <button class="btn" id="mount-toggle">Montar</button>
+                <button class="btn ghost" id="mount-restart" hidden>Remontar</button>
+                <button class="btn ghost" id="install-rclone" hidden>Instalar rclone</button>
+              </div>
+              <div class="mount-note" id="mount-note">
+                Windows: letra de unidade em “Este Computador”. Linux: volume no gerenciador de
+                arquivos.
+              </div>
+            </article>
+          </div>
+
+          <div class="grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Transferências ao vivo</h2>
+                <button class="link" data-go="transfers">ver todas</button>
+              </div>
+              <div class="transfer-list" id="overview-transfers">
+                <p class="empty">Nada em trânsito agora.</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Diagnóstico</h2>
+                <button class="link" id="run-doctor">rodar</button>
+              </div>
+              <div class="doctor-list" id="doctor-list">
+                <p class="empty">Clique em “rodar” para checar pré-requisitos.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-accounts" hidden>
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">contas</p>
+              <h1>Contas Google Drive</h1>
+              <p class="sub">Cada conta entrega cota real. O volume cresce na mesma hora.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost" id="refresh-accounts">Atualizar cotas</button>
+              <button class="btn primary" id="add-account">Adicionar conta Google</button>
+            </div>
+          </header>
+
+          <div class="notice" id="app-warning" hidden>
+            <div>
+              <strong>Configure o app OAuth primeiro.</strong>
+              <p>O CloudHD usa um app do Google Cloud criado por você. Leva cerca de 5 minutos.</p>
+            </div>
+            <button class="btn small" id="focus-app">Configurar</button>
+          </div>
+
+          <div class="accounts-grid" id="accounts-grid"></div>
+
+          <article class="panel app-setup" id="app-setup">
+            <div class="panel-head">
+              <div>
+                <h2>App OAuth do Google</h2>
+                <p class="muted">
+                  Um único app atende todas as contas. Cada conta autoriza separadamente.
+                </p>
+              </div>
+              <span class="state-pill" id="app-state">—</span>
+            </div>
+            <div class="steps">
+              <div>
+                <b>1</b>
+                <p>Ative a Google Drive API no Google Cloud Console.</p>
+              </div>
+              <div>
+                <b>2</b>
+                <p>Crie um OAuth Client ID do tipo “Web application”.</p>
+              </div>
+              <div>
+                <b>3</b>
+                <p>
+                  Publique o app (sair de “Testing”) para o refresh token não expirar em 7 dias.
+                </p>
+              </div>
+            </div>
+            <form id="app-form" class="form-grid">
+              <label>
+                <span>Client ID</span>
+                <input
+                  name="clientId"
+                  autocomplete="off"
+                  placeholder="....apps.googleusercontent.com"
+                  required
+                />
+              </label>
+              <label>
+                <span>Client Secret</span>
+                <input
+                  name="clientSecret"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="deixe vazio para manter"
+                />
+              </label>
+              <label class="wide">
+                <span>Redirect URI</span>
+                <input name="redirectUri" id="redirect-uri" required />
+              </label>
+              <div class="form-actions wide">
+                <button type="submit" class="btn primary">Salvar app</button>
+                <a
+                  class="link"
+                  href="https://console.cloud.google.com/apis/credentials"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Abrir Google Cloud</a
+                >
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <section class="view" id="view-files" hidden>
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">arquivos</p>
+              <h1>Arquivos inteiros</h1>
+              <p class="sub">
+                O manifesto esconde os fragmentos. Baixar reconstrói e confere o SHA-256.
+              </p>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost" id="refresh-files">Atualizar</button>
+            </div>
+          </header>
+          <article class="panel flush">
+            <div class="table-wrap">
+              <table class="file-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Tamanho</th>
+                    <th>Pedaços</th>
+                    <th>Contas</th>
+                    <th>Modificado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="files-body">
+                  <tr>
+                    <td colspan="6" class="empty-cell">Carregando…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-transfers" hidden>
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">trânsito</p>
+              <h1>Transferências</h1>
+              <p class="sub">Fragmentação, envio, verificação e reconstrução — em tempo real.</p>
+            </div>
+          </header>
+          <div class="transfer-list big" id="transfers-list">
+            <p class="empty">Nenhuma transferência nesta sessão.</p>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings" hidden>
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">configurações</p>
+              <h1>Ajustes do volume</h1>
+              <p class="sub">Padrões de fragmentação, montagem e integridade.</p>
+            </div>
+          </header>
+          <div class="grid two">
+            <article class="panel">
+              <div class="panel-head"><h2>Fragmentação</h2></div>
+              <form id="settings-form" class="form-grid">
+                <label>
+                  <span>Tamanho do pedaço (MiB)</span>
+                  <input name="chunkMiB" type="number" min="8" max="4096" step="8" required />
+                </label>
+                <label>
+                  <span>Margem de segurança por conta (MiB)</span>
+                  <input name="marginMiB" type="number" min="0" max="4096" step="16" required />
+                </label>
+                <label>
+                  <span>Downloads paralelos</span>
+                  <input name="concurrency" type="number" min="1" max="8" required />
+                </label>
+              </form>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><h2>Montagem</h2></div>
+              <form id="mount-form" class="form-grid">
+                <label class="check wide">
+                  <input name="autoMount" type="checkbox" />
+                  <span>Montar automaticamente ao iniciar</span>
+                </label>
+                <label>
+                  <span>Letra (Windows)</span>
+                  <input name="driveLetter" placeholder="auto" />
+                </label>
+                <label>
+                  <span>Ponto de montagem (Linux)</span>
+                  <input name="mountPoint" placeholder="automático" />
+                </label>
+                <label class="wide">
+                  <span>Cache do rclone</span>
+                  <select name="vfsCacheMode">
+                    <option value="off">off — streaming direto (recomendado)</option>
+                    <option value="minimal">minimal</option>
+                    <option value="writes">writes — compatibilidade com escrita aleatória</option>
+                    <option value="full">full — cache local completo</option>
+                  </select>
+                </label>
+              </form>
+            </article>
+          </div>
+          <div class="settings-actions">
+            <button class="btn primary" id="save-settings">Salvar ajustes</button>
+            <button class="btn ghost" id="install-rclone-2">Instalar/atualizar rclone</button>
+            <span class="muted" id="settings-saved"></span>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Diagnóstico completo</h2>
+              <button class="link" id="run-doctor-2">rodar</button>
+            </div>
+            <div class="doctor-list" id="doctor-list-2"><p class="empty">—</p></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

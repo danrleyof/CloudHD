@@ -1,0 +1,75 @@
+appId: io.cloudhd.app
+productName: CloudHD
+copyright: Copyright © 2026 CloudHD contributors
+asar: true
+compression: normal
+
+directories:
+  output: release
+  buildResources: assets
+
+files:
+  - dist/**/*
+  - web/**/*
+  - assets/icons/**/*
+  - package.json
+
+extraResources:
+  - from: assets/icons
+    to: icons
+    filter:
+      - '*.png'
+      - '*.ico'
+      - '*.svg'
+
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+linux:
+  executableName: cloudhd
+  syncDesktopName: true
+  category: Utility
+  icon: icons
+  synopsis: Um disco virtual fragmentado entre várias contas Google Drive
+  description: >-
+    CloudHD monta um disco virtual que agrega várias contas Google Drive em um
+    único volume. Os arquivos são fragmentados, distribuídos entre as contas e
+    reconstruídos sob demanda, com verificação de integridade de ponta a ponta.
+  maintainer: CloudHD contributors <danrleyof@users.noreply.github.com>
+  vendor: CloudHD
+  target:
+    - AppImage
+    - deb
+    - tar.gz
+  desktop:
+    entry:
+      Name: CloudHD
+      GenericName: Virtual Drive
+      Comment: Disco virtual fragmentado em várias contas Google Drive
+      Categories: Utility;Filesystem;
+      Keywords: cloud;drive;disk;storage;google;
+      StartupWMClass: CloudHD
+      StartupNotify: 'true'
+
+deb:
+  priority: optional
+
+win:
+  icon: icons/icon.ico
+  requestedExecutionLevel: asInvoker
+  target:
+    - nsis
+    - portable
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: CloudHD
+  uninstallDisplayName: CloudHD
+  deleteAppDataOnUninstall: false
+  artifactName: ${productName}-${version}-setup-${arch}.${ext}
+
+portable:
+  artifactName: ${productName}-${version}-portable-${arch}.${ext}

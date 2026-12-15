@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'"
+    />
+    <title>CloudHD — progresso</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="overlay-page">
+    <div class="overlay-shell">
+      <div class="overlay-window">
+        <div class="overlay-head">
+          <div class="overlay-brand">
+            <img src="/favicon.png" alt="" />
+            CloudHD <span>progresso</span>
+          </div>
+          <button class="overlay-close" id="overlay-close" title="Fechar">✕</button>
+        </div>
+        <div class="overlay-body" id="overlay-body">
+          <div class="overlay-empty">Conectando ao CloudHD…</div>
+        </div>
+        <div class="overlay-queue" id="overlay-queue"></div>
+      </div>
+    </div>
+    <script src="/overlay.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+CloudHD
+-------
+
+CloudHD is an independent implementation built on the CloudFragment model:
+
+  CloudFragment — https://github.com/danrleyof/Cloud-Fragment
+  Copyright (c) 2026 danrleyof
+  Licensed under the MIT License.
+
+CloudFragment introduced the multi-account Google Drive volume, chunk planning,
+manifest format and local web panel used as the conceptual base for CloudHD.
+CloudHD adds a real virtual disk (rclone/WinFsp/FUSE), whole-file
+presentation, tray application and native upload/download progress surfaces.
+
+The CloudHD source code is original work of the CloudHD contributors and is
+distributed under the MIT License. See LICENSE.

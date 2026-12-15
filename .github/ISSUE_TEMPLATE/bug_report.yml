@@ -1,0 +1,58 @@
+name: Bug
+description: Algo não funcionou como esperado
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: Não inclua tokens, e-mails completos ou conteúdo de arquivos pessoais.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do CloudHD
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema
+      options:
+        - Linux (Debian/Ubuntu)
+        - Linux (Arch)
+        - Linux (outro)
+        - Windows 10/11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abri o painel
+        2. Montei o volume
+        3. Arrastei um arquivo de 2 GiB
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamento observado
+    validations:
+      required: true
+  - type: input
+    id: logs
+    attributes:
+      label: Trecho relevante do log
+      description: Apague caminhos e e-mails antes de colar.
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Diagnóstico
+      description: Cole a saída da aba Diagnóstico ou de `cloudhd doctor`.
