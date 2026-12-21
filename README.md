@@ -15,20 +15,38 @@ Construído sobre as ideias do [CloudFragment](https://github.com/danrleyof/Clou
 
 ## Como funciona
 
-```
-Explorer / gerenciador de arquivos do Linux
-        │  leitura e escrita de arquivos inteiros
-        ▼
-rclone mount  ──WebDAV──►  CloudHD (Fastify + WebDAV)  ──►  plano de pedaços
-                                                              │
-                                      ┌───────────────────────┼───────────────────────┐
-                                      ▼                       ▼                       ▼
-                                  Google Drive A          Google Drive B          Google Drive C
-                                      │                       │                       │
-                                      └──────────── pedaços .part + manifesto ───────┘
+```mermaid
+flowchart LR
+  A[Explorer / arquivo inteiro] --> B[rclone mount<br/>WebDAV local]
+  B --> C[CloudHD<br/>API + WebDAV]
+  C --> D[Chunk Planner<br/>cota real por conta]
+  D --> E1[Conta 1<br/>Google Drive]
+  D --> E2[Conta 2<br/>Google Drive]
+  D --> E3[Conta N<br/>Google Drive]
+  E1 --> F[Downloader<br/>paralelo + SHA-256]
+  E2 --> F
+  E3 --> F
+  F --> G[Arquivo remontado]
+  D --> M[Manifesto JSON]
+  M --> G
 ```
 
-O CloudHD nunca expõe pedaços no volume montado. O manifesto JSON e o SQLite local guardam o mapa `arquivo → pedaço → conta`, permitindo reconstruir o arquivo mesmo depois de reiniciar.
+1. O Explorer ou o gerenciador de arquivos grava e lê arquivos inteiros no volume montado
+   pelo rclone, que fala WebDAV com o CloudHD em `127.0.0.1`.
+2. O `Uploader` lê o arquivo em streaming; nunca fica inteiro na memória. O **Chunk Planner**
+   consulta a cota livre real de cada conta e distribui os pedaços — alinhados a 256 KiB,
+   padrão 1 GiB — guardando uma margem de segurança de 128 MiB por conta.
+3. Cada pedaço é enviado à conta escolhida, verificado por SHA-256 e registrado no SQLite
+   local (`entries`, `objects`, `chunks`). Se uma conta falhar no meio, o upload tenta outra
+   conta com espaço; a entrada só aparece no volume depois que todos os pedaços estão
+   confirmados.
+4. Um **manifesto JSON** por objeto descreve o arquivo, os pedaços e as contas. Ele é a
+   defesa contra perda do banco local e permite reconstruir o arquivo mesmo depois de
+   reiniciar; o CloudHD nunca expõe pedaços no volume montado.
+5. Na leitura, o `Downloader` baixa em paralelo só os pedaços que cruzam o intervalo pedido
+   (Range), verifica cada um por SHA-256, remonta por streaming e só então entrega o arquivo.
+
+Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Requisitos
 
